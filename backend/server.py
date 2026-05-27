@@ -42,9 +42,9 @@ class User(BaseModel):
 
 class OrderItem(BaseModel):
     product_id: str
-    name: str
+    name: Optional[str] = None  # ignored; resolved server-side from catalog
     variant: Optional[str] = None
-    price: float
+    price: Optional[float] = None  # ignored; resolved server-side from catalog
     quantity: int
     image: Optional[str] = None
 
@@ -430,11 +430,49 @@ async def partner_stats(user: dict = Depends(require_user)):
 
 
 # ---------- Routes: Orders ----------
+PRODUCT_INDEX = {p["product_id"]: p for p in PRODUCTS}
+
+
+def _resolve_item(it: OrderItem) -> dict:
+    """Validate item against catalog and return a server-trusted line item."""
+    product = PRODUCT_INDEX.get(it.product_id)
+    if not product:
+        raise HTTPException(status_code=400, detail=f"Unknown product: {it.product_id}")
+    # Match variant by label; if product has only one size and no variant sent, accept that size
+    sizes = product["sizes"]
+    size = None
+    if it.variant:
+        for s in sizes:
+            if s["label"] == it.variant:
+                size = s
+                break
+    elif len(sizes) == 1:
+        size = sizes[0]
+    if not size:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid variant '{it.variant}' for {product['name']}",
+        )
+    if it.quantity < 1 or it.quantity > 50:
+        raise HTTPException(status_code=400, detail="Invalid quantity")
+    return {
+        "product_id": product["product_id"],
+        "name": product["name"],
+        "variant": size["label"],
+        "price": float(size["price"]),
+        "quantity": int(it.quantity),
+        "image": product.get("image"),
+    }
+
+
 @api_router.post("/orders")
 async def create_order(payload: OrderCreate):
     if not payload.items:
         raise HTTPException(status_code=400, detail="Cart is empty")
-    subtotal = sum(it.price * it.quantity for it in payload.items)
+
+    # Server-trusted line items (ignores client-supplied price/name)
+    resolved_items = [_resolve_item(it) for it in payload.items]
+    subtotal = sum(it["price"] * it["quantity"] for it in resolved_items)
     delivery_fee = 0 if subtotal >= 5000 else 299
     total = subtotal + delivery_fee
 
@@ -452,7 +490,7 @@ async def create_order(payload: OrderCreate):
     order_id = f"MFK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
     doc = {
         "order_id": order_id,
-        "items": [it.model_dump() for it in payload.items],
+        "items": resolved_items,
         "customer": payload.customer.model_dump(),
         "subtotal": subtotal,
         "delivery_fee": delivery_fee,
