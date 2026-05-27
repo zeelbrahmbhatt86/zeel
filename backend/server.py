@@ -40,13 +40,21 @@ class User(BaseModel):
     created_at: datetime
 
 
+class Dimensions(BaseModel):
+    length_ft: int
+    length_in: int = 0
+    width_ft: int
+    width_in: int = 0
+
+
 class OrderItem(BaseModel):
     product_id: str
     name: Optional[str] = None  # ignored; resolved server-side from catalog
-    variant: Optional[str] = None
+    variant: Optional[str] = None  # ignored; generated server-side from dimensions
     price: Optional[float] = None  # ignored; resolved server-side from catalog
     quantity: int
     image: Optional[str] = None
+    dimensions: Optional[Dimensions] = None
 
 
 class Customer(BaseModel):
@@ -81,161 +89,73 @@ class Order(BaseModel):
 
 
 # ---------- Product Catalog (static) ----------
+# All products are custom-sized: customer enters length × width in feet+inches,
+# price = sq_ft × rate_per_sqft.
 PRODUCTS = [
     {
-        "product_id": "mahakali-50d-queen",
-        "name": "Royal Comfort 50D Queen Mattress",
+        "product_id": "mattress-50d-4inch",
+        "name": "Mattress 50 Density 4 inch",
         "category": "Mattresses",
         "density": "50D",
-        "material": "High Density Foam",
-        "description": "Our flagship 50 density foam mattress, engineered for orthopedic support and 10+ year durability. Hand-crafted in Ahmedabad.",
-        "sizes": [
-            {"label": "6x6 Queen", "price": 14999},
-            {"label": "6x5 Double", "price": 12999},
-            {"label": "6x3 Single", "price": 8499},
-        ],
+        "thickness": "4 inch",
+        "rate_per_sqft": 350,
+        "description": "Premium 50 density foam mattress, 4 inch thickness. Engineered for orthopedic support and 10+ year durability. Custom-cut to your bed size.",
         "image": "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/f8ef72a4561bbec671c9e6671047ab40cc5456fd94a5e94cc9e05dbde9b1d1d7.png",
-        "featured": True,
         "tag": "Bestseller",
+        "featured": True,
     },
     {
-        "product_id": "mahakali-40d-double",
-        "name": "Classic 40D Double Mattress",
+        "product_id": "mattress-50d-6inch",
+        "name": "Mattress 50 Density 6 inch",
+        "category": "Mattresses",
+        "density": "50D",
+        "thickness": "6 inch",
+        "rate_per_sqft": 495,
+        "description": "Flagship 50 density foam mattress, 6 inch thickness. Maximum support and plush comfort for premium bedrooms. Hand-finished in Ahmedabad.",
+        "image": "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/5d0d04fc342c9e17e6c627481506c372c2a97df9c0fe1328d8dedf0b1fb1f67f.png",
+        "tag": "Premium",
+        "featured": True,
+    },
+    {
+        "product_id": "mattress-40d-4inch",
+        "name": "Mattress 40 Density 4 inch",
         "category": "Mattresses",
         "density": "40D",
-        "material": "Polyurethane Foam",
-        "description": "Balanced firmness with reliable support, ideal for everyday comfort. A trusted choice across Gujarat.",
-        "sizes": [
-            {"label": "6x5 Double", "price": 9499},
-            {"label": "6x4 Diwan", "price": 7499},
-            {"label": "6x3 Single", "price": 5999},
-        ],
-        "image": "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/5d0d04fc342c9e17e6c627481506c372c2a97df9c0fe1328d8dedf0b1fb1f67f.png",
-        "featured": True,
-    },
-    {
-        "product_id": "mahakali-32d-single",
-        "name": "Essential 32D Single Mattress",
-        "category": "Mattresses",
-        "density": "32D",
-        "material": "Soft Foam",
-        "description": "Affordable, soft-feel mattress for guest rooms and hostels. Lightweight and easy to handle.",
-        "sizes": [
-            {"label": "6x3 Single", "price": 3499},
-            {"label": "6x2.5 Cot", "price": 2999},
-        ],
+        "thickness": "4 inch",
+        "rate_per_sqft": 275,
+        "description": "Balanced 40 density foam mattress, 4 inch thickness. Reliable everyday comfort, ideal for guest rooms and family beds.",
         "image": "https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=1200&q=80",
     },
     {
-        "product_id": "mahakali-memory-foam-king",
-        "name": "Super Soft Memory Foam King",
+        "product_id": "mattress-40d-6inch",
+        "name": "Mattress 40 Density 6 inch",
         "category": "Mattresses",
-        "density": "Memory Foam",
-        "material": "Visco-elastic Memory Foam",
-        "description": "Body-contouring memory foam that adapts to your shape — pressure relief, no tossing, deep sleep.",
-        "sizes": [
-            {"label": "6.5x6 King", "price": 24999},
-            {"label": "6x6 Queen", "price": 21999},
-            {"label": "6x5 Double", "price": 18999},
-        ],
+        "density": "40D",
+        "thickness": "6 inch",
+        "rate_per_sqft": 395,
+        "description": "40 density foam mattress, 6 inch thickness. A trusted everyday choice with extra cushioning and long life.",
         "image": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&q=80",
         "featured": True,
-        "tag": "Premium",
     },
     {
-        "product_id": "mahakali-rubber-foam",
-        "name": "Natural Rubber Foam Mattress",
+        "product_id": "mattress-32d-4inch",
+        "name": "Mattress 32 Density 4 inch",
         "category": "Mattresses",
-        "density": "Rubber Foam",
-        "material": "Latex Rubber Foam",
-        "description": "Naturally cooling, hypoallergenic latex foam — exceptional bounce-back and a decade-long lifespan.",
-        "sizes": [
-            {"label": "6x6 Queen", "price": 27999},
-            {"label": "6x5 Double", "price": 22999},
-        ],
+        "density": "32D",
+        "thickness": "4 inch",
+        "rate_per_sqft": 210,
+        "description": "Affordable 32 density foam mattress, 4 inch thickness. Soft feel, lightweight — perfect for guest rooms, hostels and bunk beds.",
         "image": "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=1200&q=80",
-        "tag": "Eco",
     },
     {
-        "product_id": "mahakali-orthopedic-coir",
-        "name": "Orthopedic Coir + 50D Foam",
+        "product_id": "mattress-32d-6inch",
+        "name": "Mattress 32 Density 6 inch",
         "category": "Mattresses",
-        "density": "Hybrid",
-        "material": "Coconut Coir + 50D Foam",
-        "description": "Doctor-recommended hybrid — firm coir base with plush 50D foam top for back support.",
-        "sizes": [
-            {"label": "6x6 Queen", "price": 17999},
-            {"label": "6x5 Double", "price": 14999},
-            {"label": "6x3 Single", "price": 9999},
-        ],
+        "density": "32D",
+        "thickness": "6 inch",
+        "rate_per_sqft": 310,
+        "description": "32 density foam mattress, 6 inch thickness. Plush soft comfort at an honest price. Made-to-measure in Ahmedabad.",
         "image": "https://images.unsplash.com/photo-1631049552240-59c37f38802b?w=1200&q=80",
-    },
-    {
-        "product_id": "mahakali-pillow-fiber",
-        "name": "Cloud Fiber Pillow (Pair)",
-        "category": "Pillows",
-        "density": "Soft",
-        "material": "Hollow Fiber",
-        "description": "Plush fiber-fill pillows — soft, breathable and washable. Sold as a pair.",
-        "sizes": [{"label": "17x27 Standard", "price": 999}],
-        "image": "https://images.pexels.com/photos/9252955/pexels-photo-9252955.jpeg?w=1200",
-    },
-    {
-        "product_id": "mahakali-pillow-memory",
-        "name": "Cervical Memory Foam Pillow",
-        "category": "Pillows",
-        "density": "Memory Foam",
-        "material": "Contour Memory Foam",
-        "description": "Contoured cervical pillow for neck pain relief and aligned sleep posture.",
-        "sizes": [{"label": "Adult Contour", "price": 1499}],
-        "image": "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=1200&q=80",
-        "tag": "Doctor's Pick",
-    },
-    {
-        "product_id": "mahakali-cushion-set",
-        "name": "Velvet Cushion Set (5 pcs)",
-        "category": "Cushions",
-        "density": "Soft",
-        "material": "Velvet + Hollow Fiber",
-        "description": "Luxe velvet cushions — set of 5 in jewel tones. Adds warmth to any sofa.",
-        "sizes": [{"label": "16x16 inch", "price": 1799}],
-        "image": "https://images.unsplash.com/photo-1584346133934-2a8b7b1f5f5b?w=1200&q=80",
-    },
-    {
-        "product_id": "mahakali-cushion-foam",
-        "name": "High-Density Sofa Cushion",
-        "category": "Cushions",
-        "density": "40D",
-        "material": "40D Foam Insert",
-        "description": "Replacement foam inserts for sofas — custom cuts available at the store.",
-        "sizes": [{"label": "Standard 22x22", "price": 899}],
-        "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80",
-    },
-    {
-        "product_id": "mahakali-curtain-blackout",
-        "name": "Royal Blackout Curtains",
-        "category": "Furnishings",
-        "density": "—",
-        "material": "Polyester Blackout",
-        "description": "Heavy blackout curtains in navy and ivory — premium drape, room-darkening.",
-        "sizes": [
-            {"label": "5x7 ft", "price": 1499},
-            {"label": "7x9 ft", "price": 2299},
-        ],
-        "image": "https://images.unsplash.com/photo-1513161455079-7dc1de15ef3e?w=1200&q=80",
-    },
-    {
-        "product_id": "mahakali-bedsheet-cotton",
-        "name": "300TC Cotton Bedsheet Set",
-        "category": "Furnishings",
-        "density": "—",
-        "material": "100% Cotton",
-        "description": "Crisp 300 thread-count cotton bedsheets with 2 pillow covers — soft, breathable, durable.",
-        "sizes": [
-            {"label": "Queen + 2 Covers", "price": 1299},
-            {"label": "King + 2 Covers", "price": 1599},
-        ],
-        "image": "https://images.unsplash.com/photo-1583845112203-29329902332e?w=1200&q=80",
     },
 ]
 
@@ -432,34 +352,55 @@ async def partner_stats(user: dict = Depends(require_user)):
 # ---------- Routes: Orders ----------
 PRODUCT_INDEX = {p["product_id"]: p for p in PRODUCTS}
 
+# Custom-cut sizing limits (feet). Customer enters length × width in ft + in.
+MIN_SIDE_FT = 2
+MAX_SIDE_FT = 8
+
+
+def _sqft_from_dim(d: Dimensions) -> float:
+    length = d.length_ft + (d.length_in or 0) / 12
+    width = d.width_ft + (d.width_in or 0) / 12
+    return round(length * width, 2)
+
+
+def _fmt_dim(d: Dimensions) -> str:
+    """e.g. 6'3\" × 4'6\" (28.13 sq ft)"""
+    sqft = _sqft_from_dim(d)
+    return f"{d.length_ft}'{d.length_in or 0}\" × {d.width_ft}'{d.width_in or 0}\" ({sqft} sq ft)"
+
 
 def _resolve_item(it: OrderItem) -> dict:
     """Validate item against catalog and return a server-trusted line item."""
     product = PRODUCT_INDEX.get(it.product_id)
     if not product:
         raise HTTPException(status_code=400, detail=f"Unknown product: {it.product_id}")
-    # Match variant by label; if product has only one size and no variant sent, accept that size
-    sizes = product["sizes"]
-    size = None
-    if it.variant:
-        for s in sizes:
-            if s["label"] == it.variant:
-                size = s
-                break
-    elif len(sizes) == 1:
-        size = sizes[0]
-    if not size:
+    if not it.dimensions:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid variant '{it.variant}' for {product['name']}",
+            detail=f"Dimensions required for {product['name']}",
         )
+    d = it.dimensions
+    if not (MIN_SIDE_FT <= d.length_ft <= MAX_SIDE_FT and MIN_SIDE_FT <= d.width_ft <= MAX_SIDE_FT):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Each side must be between {MIN_SIDE_FT} and {MAX_SIDE_FT} feet",
+        )
+    if not (0 <= (d.length_in or 0) <= 11 and 0 <= (d.width_in or 0) <= 11):
+        raise HTTPException(status_code=400, detail="Inches must be between 0 and 11")
     if it.quantity < 1 or it.quantity > 50:
         raise HTTPException(status_code=400, detail="Invalid quantity")
+
+    sqft = _sqft_from_dim(d)
+    rate = float(product["rate_per_sqft"])
+    price = round(sqft * rate)  # nearest rupee
     return {
         "product_id": product["product_id"],
         "name": product["name"],
-        "variant": size["label"],
-        "price": float(size["price"]),
+        "variant": _fmt_dim(d),
+        "dimensions": d.model_dump(),
+        "sqft": sqft,
+        "rate_per_sqft": rate,
+        "price": float(price),
         "quantity": int(it.quantity),
         "image": product.get("image"),
     }

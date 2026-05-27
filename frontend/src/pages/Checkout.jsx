@@ -63,11 +63,8 @@ export default function Checkout() {
       const payload = {
         items: items.map((it) => ({
           product_id: it.product_id,
-          name: it.name,
-          variant: it.variant || null,
-          price: it.price,
           quantity: it.quantity,
-          image: it.image || null,
+          dimensions: it.dimensions,
         })),
         customer: form,
         referral_code: refStatus === "valid" ? refInput.trim().toUpperCase() : null,

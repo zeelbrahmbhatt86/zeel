@@ -165,9 +165,10 @@ export default function Layout({ children }) {
           <div>
             <div className="overline mb-4">Explore</div>
             <ul className="space-y-2 text-sm text-white/70">
-              <li><Link to="/catalog" className="hover:text-[#D4AF37]">Mattresses</Link></li>
-              <li><Link to="/catalog?category=Pillows" className="hover:text-[#D4AF37]">Pillows</Link></li>
-              <li><Link to="/catalog?category=Cushions" className="hover:text-[#D4AF37]">Cushions</Link></li>
+              <li><Link to="/catalog" className="hover:text-[#D4AF37]">All Mattresses</Link></li>
+              <li><Link to="/catalog?density=50D" className="hover:text-[#D4AF37]">50 Density</Link></li>
+              <li><Link to="/catalog?density=40D" className="hover:text-[#D4AF37]">40 Density</Link></li>
+              <li><Link to="/catalog?density=32D" className="hover:text-[#D4AF37]">32 Density</Link></li>
               <li><Link to="/partner" className="hover:text-[#D4AF37]">Become a Partner</Link></li>
             </ul>
           </div>

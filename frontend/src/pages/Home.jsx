@@ -6,10 +6,10 @@ import api from "../lib/api";
 const HERO = "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/f8ef72a4561bbec671c9e6671047ab40cc5456fd94a5e94cc9e05dbde9b1d1d7.png";
 
 const CATEGORIES = [
-  { name: "Mattresses", image: "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/5d0d04fc342c9e17e6c627481506c372c2a97df9c0fe1328d8dedf0b1fb1f67f.png", tag: "32D — Memory Foam" },
-  { name: "Pillows", image: "https://images.pexels.com/photos/9252955/pexels-photo-9252955.jpeg?w=800", tag: "Fiber & Memory Foam" },
-  { name: "Cushions", image: "https://images.unsplash.com/photo-1584346133934-2a8b7b1f5f5b?w=800&q=80", tag: "Velvet & Foam" },
-  { name: "Furnishings", image: "https://images.unsplash.com/photo-1513161455079-7dc1de15ef3e?w=800&q=80", tag: "Curtains, Bedsheets" },
+  { name: "50D", subtitle: "Premium", image: "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/5d0d04fc342c9e17e6c627481506c372c2a97df9c0fe1328d8dedf0b1fb1f67f.png", tag: "From ₹350/sqft", filter: "density=50D" },
+  { name: "40D", subtitle: "Everyday", image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&q=80", tag: "From ₹275/sqft", filter: "density=40D" },
+  { name: "32D", subtitle: "Essential", image: "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=800&q=80", tag: "From ₹210/sqft", filter: "density=32D" },
+  { name: "Custom Cut", subtitle: "Any size", image: "https://images.unsplash.com/photo-1631049552240-59c37f38802b?w=800&q=80", tag: "Made to measure", filter: "" },
 ];
 
 export default function Home() {
@@ -35,11 +35,11 @@ export default function Home() {
             <h1 className="font-display text-4xl sm:text-5xl lg:text-7xl tracking-tighter font-light leading-[1.05] mb-8">
               Sleep, refined.
               <br />
-              <span className="text-[#D4AF37] italic">Crafted in Gujarat.</span>
+              <span className="text-[#D4AF37] italic">Cut to your size.</span>
             </h1>
             <p className="text-white/70 text-lg max-w-xl leading-relaxed mb-10">
-              Premium 32D to memory foam mattresses, pillows, cushions and furnishings — built to last a decade.
-              Cash on delivery. Free over ₹5,000.
+              Premium 32D, 40D & 50D foam mattresses — 4 inch or 6 inch thickness. Made to your exact length × width.
+              Pay per square foot. Cash on delivery. Free above ₹5,000.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link to="/catalog" className="btn-gold" data-testid="hero-shop-cta">
@@ -68,8 +68,8 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24" data-testid="categories-section">
         <div className="flex items-end justify-between mb-12">
           <div>
-            <div className="overline mb-4">The Collection</div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">Four pillars of comfort</h2>
+            <div className="overline mb-4">The Range</div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl">Three densities. Two thicknesses.</h2>
           </div>
           <Link to="/catalog" className="hidden sm:flex items-center gap-2 text-sm text-[#D4AF37] hover:text-[#FDE047]">
             View all <ArrowRight size={14} />
@@ -79,9 +79,9 @@ export default function Home() {
           {CATEGORIES.map((c, i) => (
             <Link
               key={c.name}
-              to={`/catalog?category=${encodeURIComponent(c.name)}`}
+              to={`/catalog${c.filter ? '?' + c.filter : ''}`}
               className="surface-card group block aspect-[3/4] overflow-hidden relative"
-              data-testid={`category-card-${c.name.toLowerCase()}`}
+              data-testid={`category-card-${c.name.toLowerCase().replace(/\s+/g, "-")}`}
               style={{ animationDelay: `${i * 100}ms` }}
             >
               <img src={c.image} alt={c.name} className="w-full h-full object-cover opacity-70 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700" />
@@ -89,6 +89,7 @@ export default function Home() {
               <div className="absolute bottom-0 left-0 right-0 p-6">
                 <div className="overline mb-2">{c.tag}</div>
                 <div className="font-display text-2xl">{c.name}</div>
+                <div className="text-xs text-white/60 mt-1">{c.subtitle}</div>
               </div>
             </Link>
           ))}
@@ -107,10 +108,10 @@ export default function Home() {
                   <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                 </div>
                 <div className="p-6">
-                  <div className="overline mb-2">{p.density} · {p.material}</div>
+                  <div className="overline mb-2">{p.density} · {p.thickness}</div>
                   <div className="font-display text-2xl mb-2">{p.name}</div>
                   <div className="flex items-center justify-between mt-4">
-                    <div className="text-[#D4AF37] font-medium">From ₹{Math.min(...p.sizes.map(s => s.price)).toLocaleString()}</div>
+                    <div className="text-[#D4AF37] font-medium">₹{p.rate_per_sqft} <span className="text-xs text-white/40">/sqft</span></div>
                     <ArrowRight size={16} className="group-hover:translate-x-1 transition" />
                   </div>
                 </div>
