@@ -1,0 +1,67 @@
+{
+  "project_name": "Shree Mahakali Foam and Furnishing",
+  "theme": "dark",
+  "archetype": "5 (Luxury)",
+  "vibe": "Premium, cinematic, moody e-commerce and trusted referral portal. Deep navy aesthetics mixed with metallic gold accents. Avoid bright white pages or generic e-commerce grid layouts.",
+  "colors": {
+    "background": "#020617",
+    "surface": "#0F172A",
+    "surface_elevated": "#1E293B",
+    "primary": "#D4AF37",
+    "primary_hover": "#FDE047",
+    "text_main": "#F8FAFC",
+    "text_muted": "#94A3B8",
+    "border": "rgba(255, 255, 255, 0.1)",
+    "border_gold": "rgba(212, 175, 55, 0.3)"
+  },
+  "typography": {
+    "heading_font": "Cormorant Garamond",
+    "body_font": "Outfit",
+    "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter font-light text-white",
+    "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight text-white",
+    "h3": "text-xl sm:text-2xl text-white",
+    "body": "text-base leading-relaxed tracking-wide text-[#94A3B8]",
+    "overline": "text-xs uppercase tracking-[0.2em] text-[#D4AF37]"
+  },
+  "layout_and_spacing": {
+    "philosophy": "Generous spacing. Bento grid for marketing and catalog. Control room grid for dashboards.",
+    "container_padding": "p-6 sm:p-8 lg:p-12",
+    "bento_gap": "gap-8 lg:gap-12",
+    "dashboard_gap": "gap-4 lg:gap-6",
+    "radius": "rounded-none sm:rounded-sm",
+    "shadows": "shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+  },
+  "components_strategy": {
+    "buttons": "Solid gold primary button (bg-[#D4AF37] text-black hover:bg-[#FDE047]) with hover lift. Secondary buttons are outline with gold or subtle borders.",
+    "cards": "Surface Navy (#0F172A) with 1px border. No muddy shadows. Use subtle glow or sharp contrast.",
+    "inputs": "Shadcn UI base. Dark background inputs, gold ring on focus. No generic blue focus rings.",
+    "headers": "Crystal Glass variant (backdrop-blur-xl bg-[#020617]/70 border-b border-white/10).",
+    "badges": "Gold tinted badges for premium highlights."
+  },
+  "motion_and_interactions": {
+    "hover": "Subtle -translate-y-1 on cards. Buttons scale-105.",
+    "transitions": "transition-all duration-300 ease-out"
+  },
+  "iconography": "lucide-react",
+  "media": {
+    "hero_mattress": "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/f8ef72a4561bbec671c9e6671047ab40cc5456fd94a5e94cc9e05dbde9b1d1d7.png",
+    "category_foam": "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/5d0d04fc342c9e17e6c627481506c372c2a97df9c0fe1328d8dedf0b1fb1f67f.png",
+    "partner_portal_hero": "https://static.prod-images.emergentagent.com/jobs/2eda4c64-c89a-4fad-b9aa-fe9278b074ca/images/afc144c9d3572ed9c2f2550750e111254168a171aab00a682d077c39455f86a9.png",
+    "category_pillows": "https://images.pexels.com/photos/9252955/pexels-photo-9252955.jpeg",
+    "category_furnishing": "https://images.unsplash.com/photo-1624516268152-1e48624026ed"
+  },
+  "implementation_instructions": {
+    "ecommerce_pages": "Display catalog of mattresses (32D, 40D, 50D, Super Soft Memory Foam, Rubber Foam), Pillows, Cushions, and Furnishings. Emphasize quality. COD only checkout. Include referral code input field at checkout.",
+    "partner_portal": "Referral partner signup via Google Login. Dashboard to view unique referral link, track total clicks, signups, referred orders, and earned commission.",
+    "admin_dashboard": "Order tracking view matching the referral code to partner. Partner list view.",
+    "contact_info": "Always include business address: B-3, Vijay Plaza, 132ft Ring Road, Ahmedabad, Contact: 9737668832."
+  },
+  "critical_rules": [
+    "Every page MUST have a visible navigation bar.",
+    "DO NOT use Inter, Roboto, or standard Sans for headings. Enforce Cormorant Garamond.",
+    "DO NOT center everything. Use asymmetry.",
+    "All interactive elements MUST include data-testid attribute.",
+    "DO NOT use pure black, use deep navy (#020617).",
+    "Images MUST NOT exceed 80vh on mobile."
+  ]
+}
