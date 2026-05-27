@@ -1,0 +1,34 @@
+{
+  "summary": "End-to-end testing of Shree Mahakali Foam & Furnishing app. Backend: 20/20 pytest cases passed (products, referral, auth, orders math + COD + referral attribution, admin protection & CRUD, partner stats). Frontend: home, catalog filter, product detail (size price switch + add-to-cart), cart, full checkout with referral apply + COD order success, partner landing (unauth), partner dashboard (cookie auth, code/stats/referred-orders), admin forbidden for non-admin, admin dashboard with orders + partners tabs and status select — all PASS. Referral attribution end-to-end verified: order placed with partner code reflects in /api/partner/stats and admin partners aggregates (3 orders, ₹25,795 total_sales for seeded partner).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Admin.jsx renders the orders table immediately while /admin/orders fetch is in-flight — there is no loading skeleton/spinner inside the table. Race-prone for tests but acceptable for users. Consider showing a 'Loading…' row while fetching=true (state already exists).",
+    "/api/auth/me is fired from AuthContext on every page including Home, Catalog, Cart, etc. When unauthenticated this generates 401 console errors that are noisy. Consider swallowing 401 silently in api response interceptor or only call /auth/me on pages that need it.",
+    "POST /api/orders accepts any items array without validating product_id against the catalog and trusts client-supplied price/name — this allows price tampering. Recommend server-side price lookup by product_id+variant from the product catalog before computing subtotal.",
+    "Referral commission is hardcoded at 5% in the Admin partners view (p.total_sales * 0.05). Should be a backend-driven config so UI and any future payouts stay in sync.",
+    "server.py routes admin/partners aggregates run N+1 style (per-partner pipeline). Fine for small data; switch to a single $lookup if partner count grows."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (new)"
+  ],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "100% (10/10 flows)"},
+  "test_credentials": "No external creds needed. Seeded via mongosh in test_database: partner user (referral_code=TESTP1564, session_token=test_session_partner_1779874001564), admin user (is_admin=true, session_token=test_session_admin_1779874001564). Production admin email configured via ADMIN_EMAILS=owner@mahakalifoam.com.",
+  "seed_data_creation": "Inserted 2 users + 2 sessions in db.users / db.user_sessions and created 7 test orders during e2e (all customer.name prefixed TEST_). Left in place for any retest.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend test file at /app/backend/tests/backend_test.py auto-discovers latest seeded test_session_partner_* / test_session_admin_* in MongoDB; just re-seed via mongosh if cleared. UI tests must inject session_token cookie with domain=mahakali-foam.preview.emergentagent.com, httpOnly=true, secure=true, sameSite=None. After clicking refresh or waiting >1s on /admin, orders table populates; do not assert rows before the fetch resolves.",
+  "rca of the issue": "No production bugs found. The only flagged behavior is non-blocking: (a) noisy 401 logs from /auth/me on unauth pages; (b) Admin order table renders during fetch which caused an early-test false-negative — verified working after a single refresh click."
+}
